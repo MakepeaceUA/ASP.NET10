@@ -119,6 +119,18 @@ namespace BooksApi.Tests
         }
 
         [Fact]
+        public async Task UpdateBook_ReturnsNotFound_WhenBookDoesNotExist()
+        {
+            const int nonExistentId = 999;
+            var updatedData = new { Id = nonExistentId, Title = "Несуществующая книга", Author = "Автор", Year = 2025 };
+            var payload = new StringContent(JsonSerializer.Serialize(updatedData), Encoding.UTF8, "application/json");
+
+            var response = await _client.PutAsync($"/api/books/{nonExistentId}", payload);
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Fact]
         public async Task DeleteBook_ReturnsNoContentAndRemovesBook()
         {
             var bookForDeletion = new { Title = "Книга для удаления", Author = "Автор", Year = 2026 };
